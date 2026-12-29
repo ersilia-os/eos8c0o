@@ -1,0 +1,69 @@
+{
+  "eos_id": "eos8c0o",
+  "slug": "image-mol-bace",
+  "task": "Annotation",
+  "subtask": "Activity prediction",
+  "ml_task": "classification",
+  "status": "extracted",
+  "caveat": "This is the authors' full BACE table. Their code trains on 80% of it (about 1,210 compounds), and which rows were used for these weights is not published. 17 compounds with pIC50 below 7 are labelled active, as in the MoleculeNet file.",
+  "licence_note": "The licence is the one of the October 2026 record (ChEMBL terms). The compounds and activities are the MoleculeNet BACE benchmark; the authors' download carries no data licence, and their code repository is MIT.",
+  "label_origin": "measured",
+  "negatives": "measured",
+  "training_subset": "superset",
+  "n_trained": 1210,
+  "data_match": "exact",
+  "endpoints": [
+    {
+      "name": "bace_inh_prob",
+      "status": "extracted",
+      "file": "data/bace_inh_prob.csv",
+      "n_rows": 1513,
+      "n_positives": 691,
+      "label_type": "binarised",
+      "label_rule": "pIC50 >= 7 (IC50 of human BACE-1 at most 100 nM) = 1; 17 compounds with pIC50 from 2.7 to 6.7 are also labelled 1 in the source",
+      "cut_chosen_by": "authors",
+      "n_excluded": 0,
+      "n_dropped": 0,
+      "n_unparseable_smiles": 0,
+      "source": "https://drive.google.com/file/d/1IdW6J6tX4j5JU0bFcQcuOBVwGNdX7pZp/view",
+      "source_key": "MPP.tar.gz, member MPP/classification/bace/processed/bace_processed_ac.csv, column label",
+      "dataset_url": "https://deepchemdata.s3-us-west-1.amazonaws.com/datasets/bace.csv",
+      "data_license": "CC-BY-SA-3.0",
+      "data_license_source": "https://chembl.gitbook.io/chembl-interface-documentation/about",
+      "data_license_basis": "database-terms",
+      "confidence": "high",
+      "evidence": "model/checkpoints/bace.pth is identical to the authors' released BACE model (sha256 58bc3141; link under Finetuned models in https://github.com/ChengF-Lab/ImageMol/blob/dbb9ca01e53df5097cf1009e3b4a6d1e54057e3f/README.md). The stored file has the same 1,513 SMILES and labels, in the same order, as the authors' bace_processed_ac.csv (the fine-tuning download in the same README) and as MoleculeNet bace.csv. Splits: https://github.com/ChengF-Lab/ImageMol/blob/dbb9ca01e53df5097cf1009e3b4a6d1e54057e3f/finetune.py and https://github.com/ChengF-Lab/ImageMol/blob/dbb9ca01e53df5097cf1009e3b4a6d1e54057e3f/evaluate.py. Cut: MoleculeNet bace.csv, columns Class and pIC50.",
+      "note": "Every split option of the authors' finetune.py is 80/10/10 (train 1,209 to 1,211 rows); n_trained is inferred from this. The split of the released model is not stated: evaluate.py uses a deterministic scaffold split (1,210 train, 151 validation, 152 test), so those 303 held-out compounds are the likely but unproven test sets. The paper's split column Model in bace.csv is a different split. The 17 compounds labelled 1 below the cut are BACE_258 to BACE_274."
+    }
+  ],
+  "libraries": [
+    {
+      "name": "pubchem-10m-imagemol",
+      "status": "pointer",
+      "dataset_role": "self-supervised-pretraining",
+      "dataset": "ImageMol pretraining file data.csv (22 July 2022): the PubChem 10M list of ChemBERTa and DeepChem (September 2020) without 83 of its rows, plus three cluster labels per molecule",
+      "n_compounds": 9999917,
+      "label_type": "multiclass",
+      "label_rule": "three cluster numbers per molecule (columns k_100, k_1000 and k_10000), from K-means on MACCS fingerprints with K = 100, 1,000 and 10,000",
+      "label_origin": "computed",
+      "negatives": "none",
+      "training_subset": "none",
+      "data_match": "none",
+      "reason_code": "public_dataset",
+      "reason": "Public CSV of 649 MB (649,290,157 bytes) on the authors' Google Drive, so it is linked. It holds SMILES and labels; the images are drawn from the SMILES with the authors' script.",
+      "dataset_url": "https://drive.google.com/file/d/1t1Ws-wPYPeeuc8f_SGgnfUCVCzlM_jUJ/view",
+      "data_license": "NOASSERTION",
+      "data_license_source": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+      "data_license_basis": "database-terms",
+      "copied_from": "eos4avb",
+      "evidence": "Entry repeated from the eos4avb record (pull request https://github.com/ersilia-os/eos4avb/pull/21, commit c18ca022, not yet merged). That this model was fine-tuned from that encoder: https://github.com/ChengF-Lab/ImageMol/blob/dbb9ca01e53df5097cf1009e3b4a6d1e54057e3f/finetune.py loads the pretrained ResNet18 weights, and the paper describes the released models as fine-tuned ImageMol.",
+      "confidence": "medium",
+      "note": "Used to pretrain the ResNet18 that was then fine-tuned on BACE. The training code uses a random 95% of the rows; the exact split is not published."
+    }
+  ],
+  "migration": {
+    "from": "October 2026 collection record (README, manifest.csv and coverage.csv)",
+    "collected": "October 2026",
+    "converted": "2026-12-28"
+  }
+}
